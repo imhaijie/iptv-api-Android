@@ -139,7 +139,7 @@ class QualityTest {
 class IpDbTest {
     @Test
     fun lookupsMatchThePythonIpdbReader() {
-        val db = IpDbReader(File(TestEnv.rootDir, "utils/ip_checker/data/qqwry.ipdb"))
+        val db = IpDbReader(File(TestEnv.assetsDir, "ipdb/qqwry.ipdb"))
         val vectors = Json.parse(TestEnv.resource("ipdb_vectors.json")) as List<*>
         var checked = 0
         for (entry in vectors) {

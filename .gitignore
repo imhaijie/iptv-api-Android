@@ -1,14 +1,12 @@
 # ---- Android build outputs ----
 *.iml
 .gradle/
-/local.properties
-/android/local.properties
+local.properties
 /.idea/
 .DS_Store
 /build/
-/android/app/build/
-/android/.gradle/
-/android/.kotlin/
+/app/build/
+/.kotlin/
 /captures
 .externalNativeBuild
 .cxx

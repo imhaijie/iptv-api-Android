@@ -3,11 +3,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Upstream data files are taken straight from the fork's root directory so
-// there is a single source of truth for config defaults, locales and the IP
-// attribution database.
-val upstreamAssetsDir = layout.buildDirectory.dir("generated/upstreamAssets")
-
 android {
     namespace = "com.iptvapi.android"
     compileSdk = 34
@@ -56,20 +51,6 @@ android {
             "META-INF/LGPL2.1"
         )
     }
-
-    sourceSets.getByName("main").assets.srcDir(upstreamAssetsDir)
-}
-
-val syncUpstreamAssets by tasks.registering(Copy::class) {
-    from("../../config") { into("config") }
-    from("../../locales") { into("locales") }
-    from("../../utils/ip_checker/data/qqwry.ipdb") { into("ipdb") }
-    from("../../version.json")
-    into(upstreamAssetsDir)
-}
-
-tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach {
-    dependsOn(syncUpstreamAssets)
 }
 
 dependencies {
