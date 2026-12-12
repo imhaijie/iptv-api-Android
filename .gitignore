@@ -1,3 +1,23 @@
+# ---- Android build outputs ----
+*.iml
+.gradle/
+/local.properties
+/android/local.properties
+/.idea/
+.DS_Store
+/build/
+/android/app/build/
+/android/.gradle/
+/android/.kotlin/
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.keystore
+!debug.keystore
+
+# ---- upstream iptv-api ----
 dist
 build
 .idea

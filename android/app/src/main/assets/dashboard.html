@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>iptv-api 实时进度</title>
+<style>
+:root {
+  --bg:#0b0f14; --card:#151b23; --card2:#1a222c; --border:#2a3441; --text:#eef4fa;
+  --muted:#8a98a8; --green:#2eea8b; --red:#ff5c5c; --blue:#4db2ff; --amber:#ffc24b;
+  --grad: linear-gradient(135deg,#4db2ff,#2eea8b);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;padding:14px 12px calc(20px + env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.head h1{font-size:17px;display:flex;align-items:center;gap:7px}
+.head .sub{color:var(--muted);font-size:11px;margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;background:var(--card);border:1px solid var(--border)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.dot.running{background:var(--green);animation:pulse 1.4s infinite}
+.dot.failed,.dot.cancelled{background:var(--red)}.dot.completed{background:var(--blue)}
+@keyframes pulse{50%{opacity:.35}}
+#err{color:var(--red);font-size:13px;margin:8px 0;display:none}
+.hero{background:linear-gradient(180deg,#141c26,#101720);border:1px solid var(--border);border-radius:18px;padding:18px 16px;margin-bottom:12px}
+.pct-row{display:flex;align-items:baseline;gap:10px}
+.pct{font-size:52px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1;font-variant-numeric:tabular-nums}
+.pct-sub{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.bar{background:#232d3a;border-radius:8px;height:14px;overflow:hidden;margin:12px 0 10px}
+.bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:8px;transition:width 2s linear}
+.now .lbl{color:var(--muted);font-size:11px;letter-spacing:.08em}
+.now .ch{font-size:26px;font-weight:700;margin:2px 0}
+.now .cat{display:inline-block;font-size:12px;color:var(--blue);background:rgba(77,178,255,.12);padding:2px 10px;border-radius:999px}
+.chip{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:7px 12px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;display:inline-block;margin:3px 4px 0 0}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+@media(max-width:430px){.links{grid-template-columns:1fr}}
+.lk{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;min-width:0}
+.lk .name{font-size:13px;font-weight:600}
+.lk .url{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy{flex:none;border:none;background:var(--grad);color:#04121f;font-weight:700;font-size:12px;border-radius:8px;padding:7px 12px;cursor:pointer}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 14px;margin-bottom:12px}
+.panel h2{font-size:13px;color:var(--muted);margin-bottom:9px}
+.scroller{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}
+th{text-align:left;color:var(--muted);font-weight:500;padding:4px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid #202a35;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px}
+.tag.ok{background:rgba(46,234,139,.14);color:var(--green)}
+.tag.bad{background:rgba(255,92,92,.14);color:var(--red)}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);font-size:12px;padding:4px 0}
+.event{font-size:12px;padding:3px 0;color:var(--muted);line-height:1.5}
+.event b{color:var(--text);font-weight:500}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);background:#eafff3;color:#06331d;font-size:13px;font-weight:600;padding:9px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div><h1>📺 iptv-api 实时进度</h1><div class="sub" id="updated">连接中…</div></div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="state">—</span></div>
+  </div>
+  <div id="err"></div>
+
+  <div class="hero">
+    <div class="pct-row"><span class="pct" id="pct">--</span><span class="pct-sub" id="pct-sub">等待数据</span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="now">
+      <div class="lbl">当前测速频道</div>
+      <div class="ch" id="channel">—</div>
+      <span class="cat" id="category"></span>
+    </div>
+    <div>
+      <span class="chip">接口 <b id="total">—</b></span>
+      <span class="chip">有效 <b style="color:var(--green)" id="valid">—</b></span>
+      <span class="chip">失败 <b style="color:var(--red)" id="invalid">—</b></span>
+      <span class="chip">剩余约 <b id="eta">—</b></span>
+      <span class="chip">本轮 <b id="elapsed">—</b></span>
+    </div>
+  </div>
+
+  <div class="links">
+    <div class="lk"><div><div class="name">本机订阅 · m3u</div><div class="url" id="u-m3u"></div></div><button class="copy" data-copy="u-m3u">复制</button></div>
+    <div class="lk"><div><div class="name">本机订阅 · txt</div><div class="url" id="u-txt"></div></div><button class="copy" data-copy="u-txt">复制</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>📺4K专区（本轮 4K 及以上有效源）</h2>
+    <div class="scroller"><table><thead><tr><th>频道</th><th>归属</th><th>延迟</th><th>速度</th><th>分辨率</th></tr></thead>
+    <tbody id="fourk"></tbody></table></div>
+  </div>
+
+  <div class="panel">
+    <h2>最近测速结果（含失败，最新在前）</h2>
+    <div class="scroller"><table><thead><tr><th>时间</th><th>频道</th><th>分类</th><th>延迟</th><th>速度</th><th>分辨率</th><th>结果</th></tr></thead>
+    <tbody id="speed"></tbody></table></div>
+  </div>
+
+  <div class="panel">
+    <h2>频道质量统计（本轮）</h2>
+    <div class="scroller"><table><thead><tr><th>频道</th><th>分类</th><th>有效/测</th><th>有效率</th><th>最低延迟</th><th>均速</th><th>最高分辨率</th></tr></thead>
+    <tbody id="stats"></tbody></table></div>
+  </div>
+
+  <div class="panel">
+    <h2>最新有效源（本轮）</h2>
+    <div class="scroller"><table><thead><tr><th>时间</th><th>频道</th><th>归属</th><th>延迟</th><th>速度</th><th>分辨率</th></tr></thead>
+    <tbody id="valid"></tbody></table></div>
+  </div>
+
+  <div class="panel">
+    <details>
+      <summary><h2 style="margin:0">最近事件</h2></summary>
+      <div id="events" style="margin-top:8px"></div>
+    </details>
+  </div>
+</div>
+<div id="toast">已复制</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>(s==null?"":String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmtDur(s){if(s==null)return"—";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+"时"+m+"分":m+"分"+(s%60)+"秒";}
+function fmtTime(ts){return ts?ts.replace("T"," ").slice(11,19):"—";}
+function fmtTs(u){return u?new Date(u*1000).toISOString().replace("T"," ").slice(0,19):"—";}
+let toastTimer;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),1400);}
+document.querySelectorAll(".copy").forEach(btn=>btn.addEventListener("click",()=>{
+  const text=$(btn.dataset.copy).textContent;
+  const done=()=>toast("已复制："+text);
+  if(navigator.clipboard&&window.isSecureContext!==false){navigator.clipboard.writeText(text).then(done).catch(()=>fallback());}
+  else fallback();
+  function fallback(){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){toast("复制失败，请长按链接");}ta.remove();}
+}));
+
+async function refresh(){
+  try{
+    const r=await fetch("/api/status",{cache:"no-store"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const d=await r.json();
+    $("err").style.display="none";
+    $("updated").textContent="更新于 "+fmtTs(d.server_time)+" · 每 3 秒刷新";
+    const st=d.run_state||{},live=d.live||{},status=live.status||st.status||"never_run";
+    $("state").textContent={running:"运行中",paused:"已暂停",completed:"已完成",completed_empty:"已完成（无结果）",cancelled:"已取消",failed:"失败",never_run:"未运行",idle:"未运行"}[status]||status;
+    $("dot").className="dot "+status;
+    if(live.started_at)$("elapsed").textContent=fmtDur(d.server_time-live.started_at/1000);
+
+    const sp=(d.phases.speed_test)||{};
+    const total=live.total||sp.total||0,cur=live.completed||sp.current||0;
+    const pct=total?Math.min(100,cur/total*100):0;
+    $("pct").textContent=pct?pct.toFixed(1)+"%":"--";
+    $("pct-sub").textContent=total?cur+" / "+total:"等待测速";
+    $("bar").style.width=pct+"%";
+    $("channel").textContent=live.channel||sp.channel||"—";
+    $("category").textContent=live.category||sp.category||"";
+    $("category").style.display=($("category").textContent)?"":"none";
+    $("total").textContent=total?total.toLocaleString():"—";
+    $("valid").textContent=(live.valid||sp.valid)!=null?(live.valid||sp.valid):"—";
+    $("invalid").textContent=(live.invalid||sp.invalid)!=null?(live.invalid||sp.invalid):"—";
+    $("eta").textContent=d.eta_seconds!=null?fmtDur(d.eta_seconds):"—";
+
+    $("u-m3u").textContent=location.origin+"/m3u";
+    $("u-txt").textContent=location.origin+"/txt";
+
+    $("fourk").innerHTML=(d.fourk_recent||[]).map(s=>
+      "<tr><td>"+esc(s.name)+"</td><td class='muted'>"+esc([s.location,s.isp,s.ipv_type].filter(Boolean).join(" · "))+"</td><td>"+(s.delay_ms!=null?s.delay_ms+"ms":"—")+"</td><td style='color:var(--green)'>"+(s.speed_mib_s!=null?s.speed_mib_s.toFixed(2)+" MiB/s":"—")+"</td><td><span class='tag ok'>"+esc(s.resolution)+"</span></td></tr>"
+    ).join("")||"<tr><td colspan='5' class='empty'>本轮暂无 4K 及以上接口（结果文件将不生成 4K 专区分组）</td></tr>";
+
+    $("speed").innerHTML=(d.speed_recent||[]).map(s=>{
+      const cls=s.valid?"ok":"bad";
+      const lbl=s.valid?"有效":(s.status||"失败");
+      return "<tr><td class='muted'>"+fmtTime(s.timestamp)+"</td><td>"+esc(s.name)+"</td><td class='muted'>"+esc(s.category)+"</td><td>"+(s.delay_ms!=null?s.delay_ms+"ms":"—")+"</td><td>"+(s.speed_mib_s!=null?s.speed_mib_s.toFixed(2)+"M":"—")+"</td><td>"+esc(s.resolution||"—")+"</td><td><span class='tag "+cls+"'>"+esc(lbl)+"</span></td></tr>";
+    }).join("")||"<tr><td colspan='7' class='empty'>测速尚未开始</td></tr>";
+
+    $("stats").innerHTML=(d.stats_recent||[]).slice(0,30).map(s=>
+      "<tr><td>"+esc(s.name)+"</td><td class='muted'>"+esc(s.category)+"</td><td><span class='tag ok'>"+s.valid+"</span>/"+s.tested+"</td><td>"+(s.valid_percent!=null?s.valid_percent.toFixed(0)+"%":"—")+"</td><td>"+(s.min_delay_ms!=null?s.min_delay_ms+"ms":"—")+"</td><td>"+(s.avg_valid_speed_mib_s!=null?s.avg_valid_speed_mib_s.toFixed(2)+"M":"—")+"</td><td>"+esc(s.max_resolution||"—")+"</td></tr>"
+    ).join("")||"<tr><td colspan='7' class='empty'>测速统计尚未生成</td></tr>";
+
+    $("valid").innerHTML=(d.valid_recent||[]).map(s=>
+      "<tr><td class='muted'>"+fmtTime(s.timestamp)+"</td><td>"+esc(s.name)+"</td><td class='muted'>"+esc([s.location,s.isp,s.ipv_type].filter(Boolean).join(" · "))+"</td><td>"+(s.delay_ms!=null?s.delay_ms+"ms":"—")+"</td><td style='color:var(--green)'>"+(s.speed_mib_s!=null?s.speed_mib_s.toFixed(2)+" MiB/s":"—")+"</td><td>"+esc(s.resolution||"—")+"</td></tr>"
+    ).join("")||"<tr><td colspan='6' class='empty'>暂无有效源</td></tr>";
+
+    $("events").innerHTML=(d.recent_events||[]).slice(-30).reverse().map(e=>
+      "<div class='event'>"+fmtTime(e.timestamp)+" <b>["+(e.phase||"")+"]</b> "+esc(e.message||"")+"</div>"
+    ).join("")||"<div class='empty'>暂无</div>";
+  }catch(e){
+    $("err").textContent="获取状态失败："+e.message+"（自动重试中）";
+    $("err").style.display="block";
+  }
+}
+refresh();
+setInterval(refresh,3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+[
+ {
+  "name": "media",
+  "is_endlist": true,
+  "playlists": [],
+  "segments": [
+   {
+    "uri": "seg-1.ts",
+    "duration": 9.6
+   },
+   {
+    "uri": "seg-2.ts",
+    "duration": 9.6
+   },
+   {
+    "uri": "../seg/3.ts?token=a%20b",
+    "duration": 9.6
+   }
+  ]
+ },
+ {
+  "name": "master",
+  "is_endlist": false,
+  "playlists": [
+   {
+    "uri": "low.m3u8",
+    "bandwidth": 1280000,
+    "resolution": [
+     640,
+     360
+    ],
+    "frame_rate": 25.0
+   },
+   {
+    "uri": "hi/chunklist.m3u8",
+    "bandwidth": 5000000,
+    "resolution": [
+     1920,
+     1080
+    ],
+    "frame_rate": 50.0
+   }
+  ],
+  "segments": []
+ },
+ {
+  "name": "live",
+  "is_endlist": false,
+  "playlists": [],
+  "segments": [
+   {
+    "uri": "ck-2680.ts",
+    "duration": 5.22
+   },
+   {
+    "uri": "ck-2681.ts",
+    "duration": 5.22
+   }
+  ]
+ },
+ {
+  "name": "ad",
+  "is_endlist": true,
+  "playlists": [],
+  "segments": [
+   {
+    "uri": "http://cdn.example.com/ad/clip1.ts",
+    "duration": 5.0
+   },
+   {
+    "uri": "http://cdn.example.com/ad/clip2.ts",
+    "duration": 5.0
+   }
+  ]
+ },
+ {
+  "name": "short_loop",
+  "is_endlist": true,
+  "playlists": [],
+  "segments": [
+   {
+    "uri": "s1.ts",
+    "duration": 5.0
+   },
+   {
+    "uri": "s2.ts",
+    "duration": 5.0
+   }
+  ]
+ }
+]

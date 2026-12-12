@@ -1,0 +1,66 @@
+[
+ {
+  "method": "PUT",
+  "content_type": "text/plain; charset=utf-8",
+  "date": "Tue, 12 Dec 2026 08:00:00 GMT",
+  "headers": {},
+  "bucket": "tryhhj",
+  "key": "iptv/result.txt",
+  "ak": "AKID-example",
+  "sk": "secret-中文",
+  "canonical_headers": "",
+  "canonical_resource": "/tryhhj/iptv/result.txt",
+  "string_to_sign": "PUT\n\ntext/plain; charset=utf-8\nTue, 12 Dec 2026 08:00:00 GMT\n/tryhhj/iptv/result.txt",
+  "signature": "DH5Kbe48SQjUMDa83bRztkat/xE="
+ },
+ {
+  "method": "PUT",
+  "content_type": "application/vnd.apple.mpegurl",
+  "date": "Wed, 01 Jan 2025 00:00:00 GMT",
+  "headers": {
+   "x-oss-object-acl": "public-read"
+  },
+  "bucket": "bkt",
+  "key": "a b/c+d/ef.m3u",
+  "ak": "id",
+  "sk": "s3cret",
+  "canonical_headers": "x-oss-object-acl:public-read\n",
+  "canonical_resource": "/bkt/a b/c+d/ef.m3u",
+  "string_to_sign": "PUT\n\napplication/vnd.apple.mpegurl\nWed, 01 Jan 2025 00:00:00 GMT\nx-oss-object-acl:public-read\n/bkt/a b/c+d/ef.m3u",
+  "signature": "EAXJO8xvqdycdSGRxkMojj6qFGo="
+ },
+ {
+  "method": "PUT",
+  "content_type": "audio/x-mpegurl",
+  "date": "Thu, 02 Jan 2025 10:20:30 GMT",
+  "headers": {
+   "X-OSS-Meta-Foo": "Bar"
+  },
+  "bucket": "bucket-1",
+  "key": "k=1",
+  "ak": "k",
+  "sk": "v",
+  "canonical_headers": "x-oss-meta-foo:Bar\n",
+  "canonical_resource": "/bucket-1/k=1",
+  "string_to_sign": "PUT\n\naudio/x-mpegurl\nThu, 02 Jan 2025 10:20:30 GMT\nx-oss-meta-foo:Bar\n/bucket-1/k=1",
+  "signature": "NMO8Lh6d3jtJFs2WzU17Hg+ePbc="
+ },
+ {
+  "method": "PUT",
+  "content_type": "text/plain",
+  "date": "Fri, 03 Jan 2025 10:20:30 GMT",
+  "headers": {
+   "x-oss-object-acl": "private",
+   "x-oss-meta-a": "1",
+   "x-oss-meta-b": "2"
+  },
+  "bucket": "bj",
+  "key": "x/y z.txt",
+  "ak": "i",
+  "sk": "p",
+  "canonical_headers": "x-oss-meta-a:1\nx-oss-meta-b:2\nx-oss-object-acl:private\n",
+  "canonical_resource": "/bj/x/y z.txt",
+  "string_to_sign": "PUT\n\ntext/plain\nFri, 03 Jan 2025 10:20:30 GMT\nx-oss-meta-a:1\nx-oss-meta-b:2\nx-oss-object-acl:private\n/bj/x/y z.txt",
+  "signature": "n5373vhlYl1vO+uaBMUnPT41WYs="
+ }
+]
