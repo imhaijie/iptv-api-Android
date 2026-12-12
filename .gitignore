@@ -14,10 +14,3 @@ local.properties
 *.aab
 *.keystore
 !debug.keystore
-
-# ---- upstream iptv-api ----
-dist
-build
-.idea
-__pycache__/
-/output/
